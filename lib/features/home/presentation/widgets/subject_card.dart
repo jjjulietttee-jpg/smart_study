@@ -20,6 +20,10 @@ class SubjectCard extends StatelessWidget {
         return AppColors.physicsAccent;
       case SubjectType.chemistry:
         return AppColors.chemistryAccent;
+      case SubjectType.biology:
+        return AppColors.biologyAccent;
+      case SubjectType.geography:
+        return AppColors.geographyAccent;
     }
   }
 
@@ -34,6 +38,16 @@ class SubjectCard extends StatelessWidget {
           AppColors.chemistryGradientStart,
           AppColors.chemistryGradientEnd,
         ];
+      case SubjectType.biology:
+        return [
+          AppColors.biologyGradientStart,
+          AppColors.biologyGradientEnd,
+        ];
+      case SubjectType.geography:
+        return [
+          AppColors.geographyGradientStart,
+          AppColors.geographyGradientEnd,
+        ];
     }
   }
 
@@ -45,6 +59,10 @@ class SubjectCard extends StatelessWidget {
         return AppColors.glowPurple;
       case SubjectType.chemistry:
         return AppColors.glowGreen;
+      case SubjectType.biology:
+        return const Color(0x40EF4444);
+      case SubjectType.geography:
+        return const Color(0x40F59E0B);
     }
   }
 
@@ -56,6 +74,10 @@ class SubjectCard extends StatelessWidget {
         return NavigationIcons.physics;
       case SubjectType.chemistry:
         return NavigationIcons.chemistry;
+      case SubjectType.biology:
+        return Icons.eco;
+      case SubjectType.geography:
+        return Icons.public;
     }
   }
 

@@ -19,15 +19,24 @@ class ResultsProgressIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    final isSmallScreen = screenHeight < 700;
+    final size = isSmallScreen
+        ? ResultsConstants.progressIndicatorSize * 0.8
+        : ResultsConstants.progressIndicatorSize;
+    final innerSize = isSmallScreen
+        ? ResultsConstants.progressIndicatorInnerSize * 0.8
+        : ResultsConstants.progressIndicatorInnerSize;
+
     return SizedBox(
-      width: ResultsConstants.progressIndicatorSize,
-      height: ResultsConstants.progressIndicatorSize,
+      width: size,
+      height: size,
       child: Stack(
         alignment: Alignment.center,
         children: [
           SizedBox(
-            width: ResultsConstants.progressIndicatorSize,
-            height: ResultsConstants.progressIndicatorSize,
+            width: size,
+            height: size,
             child: CircularProgressIndicator(
               value: percentage / 100,
               strokeWidth: ResultsConstants.progressIndicatorStrokeWidth,
@@ -36,8 +45,8 @@ class ResultsProgressIndicator extends StatelessWidget {
             ),
           ),
           Container(
-            width: ResultsConstants.progressIndicatorInnerSize,
-            height: ResultsConstants.progressIndicatorInnerSize,
+            width: innerSize,
+            height: innerSize,
             decoration: BoxDecoration(
               color: color.withOpacity(
                 ResultsConstants.progressIndicatorInnerBgOpacity,

@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_fonts.dart';
+import '../../../quiz/domain/entities/subject.dart';
+import '../../../quiz/data/utils/subject_utils.dart';
 
 class UserCard extends StatelessWidget {
   final String name;
+  final SubjectType? bestSubject;
+  final int studyStreak;
 
   const UserCard({
     super.key,
     required this.name,
+    this.bestSubject,
+    this.studyStreak = 0,
   });
 
   @override
@@ -66,6 +72,46 @@ class UserCard extends StatelessWidget {
                       color: AppColors.textSecondary,
                     ),
                   ),
+                  if (studyStreak > 0) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.local_fire_department,
+                          size: 16,
+                          color: Colors.orange,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '$studyStreak day streak',
+                          style: AppFonts.bodySmall.copyWith(
+                            color: Colors.orange,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (bestSubject != null) ...[
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.star,
+                          size: 16,
+                          color: SubjectUtils.getSubjectColor(bestSubject!),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Best: ${SubjectUtils.getSubjectName(bestSubject!)}',
+                          style: AppFonts.bodySmall.copyWith(
+                            color: SubjectUtils.getSubjectColor(bestSubject!),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),

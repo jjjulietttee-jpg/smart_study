@@ -3,13 +3,18 @@ import '../../domain/repositories/stats_repository.dart';
 import '../../domain/entities/user_stats.dart';
 import '../../domain/entities/achievement.dart';
 import '../../../../core/services/logger_service.dart';
+import '../../../../core/services/study_streak_service.dart';
 import 'profile_state.dart';
 
 class ProfileCubit extends Cubit<ProfileState> {
   final StatsRepository statsRepository;
+  final StudyStreakService streakService;
 
-  ProfileCubit({required this.statsRepository})
-      : super(ProfileState(stats: const UserStats())) {
+  ProfileCubit({
+    required this.statsRepository,
+    StudyStreakService? streakService,
+  })  : streakService = streakService ?? StudyStreakService(),
+        super(ProfileState(stats: const UserStats())) {
     loadStats();
   }
 
@@ -18,11 +23,19 @@ class ProfileCubit extends Cubit<ProfileState> {
 
     try {
       final stats = await statsRepository.getStats();
-      final achievements = _calculateAchievements(stats);
+      final currentStreak = await streakService.getCurrentStreak();
+      final lastStudyDate = await streakService.getLastStudyDate();
+      
+      final updatedStats = stats.copyWith(
+        studyStreak: currentStreak,
+        lastStudyDate: lastStudyDate,
+      );
+      
+      final achievements = _calculateAchievements(updatedStats);
 
       emit(
         state.copyWith(
-          stats: stats,
+          stats: updatedStats,
           achievements: achievements,
           isLoading: false,
         ),

@@ -21,6 +21,10 @@ class LessonHeader extends StatelessWidget {
         return AppColors.physicsPrimary;
       case SubjectType.chemistry:
         return AppColors.chemistryPrimary;
+      case SubjectType.biology:
+        return AppColors.biologyPrimary;
+      case SubjectType.geography:
+        return AppColors.geographyPrimary;
     }
   }
 
@@ -32,6 +36,10 @@ class LessonHeader extends StatelessWidget {
         return NavigationIcons.physics;
       case SubjectType.chemistry:
         return NavigationIcons.chemistry;
+      case SubjectType.biology:
+        return Icons.eco;
+      case SubjectType.geography:
+        return Icons.public;
     }
   }
 
@@ -43,6 +51,10 @@ class LessonHeader extends StatelessWidget {
         return 'Physics';
       case SubjectType.chemistry:
         return 'Chemistry';
+      case SubjectType.biology:
+        return 'Biology';
+      case SubjectType.geography:
+        return 'Geography';
     }
   }
 

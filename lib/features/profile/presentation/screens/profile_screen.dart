@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:smart_study/features/profile/data/models/stat_item.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_fonts.dart';
@@ -84,7 +85,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: ProfileConstants.topPadding),
-                    UserCard(name: stats.name),
+                    UserCard(
+                      name: stats.name,
+                      bestSubject: stats.bestSubject,
+                      studyStreak: stats.studyStreak,
+                    ),
                     const SizedBox(height: ProfileConstants.topPadding),
                     Text(
                       'Overall Statistics',
@@ -147,6 +152,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         },
                       ),
                     ],
+                    const SizedBox(height: ProfileConstants.resetButtonSpacing),
+                    PrimaryButton(
+                      text: 'Favorite Questions',
+                      backgroundColor: AppColors.mathPrimary,
+                      onPressed: () {
+                        context.go('/favorites');
+                      },
+                    ),
                     const SizedBox(height: ProfileConstants.resetButtonSpacing),
                     PrimaryButton(
                       text: 'Reset Progress',

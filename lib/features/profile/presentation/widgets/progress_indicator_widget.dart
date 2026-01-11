@@ -24,6 +24,10 @@ class ProgressIndicatorWidget extends StatelessWidget {
         return AppColors.physicsPrimary;
       case SubjectType.chemistry:
         return AppColors.chemistryPrimary;
+      case SubjectType.biology:
+        return AppColors.biologyPrimary;
+      case SubjectType.geography:
+        return AppColors.geographyPrimary;
     }
   }
 
@@ -35,6 +39,10 @@ class ProgressIndicatorWidget extends StatelessWidget {
         return 'Physics';
       case SubjectType.chemistry:
         return 'Chemistry';
+      case SubjectType.biology:
+        return 'Biology';
+      case SubjectType.geography:
+        return 'Geography';
     }
   }
 
@@ -46,6 +54,10 @@ class ProgressIndicatorWidget extends StatelessWidget {
         return Icons.science;
       case SubjectType.chemistry:
         return Icons.eco;
+      case SubjectType.biology:
+        return Icons.biotech;
+      case SubjectType.geography:
+        return Icons.public;
     }
   }
 
@@ -55,21 +67,25 @@ class ProgressIndicatorWidget extends StatelessWidget {
     final subjectName = _getSubjectName();
     final icon = _getSubjectIcon();
 
-    return Card(
-      elevation: 4,
-      shadowColor: color.withOpacity(0.3),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [color.withOpacity(0.1), color.withOpacity(0.05)],
-          ),
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [color.withOpacity(0.1), color.withOpacity(0.05)],
         ),
-        child: Column(
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.3),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -123,7 +139,6 @@ class ProgressIndicatorWidget extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }

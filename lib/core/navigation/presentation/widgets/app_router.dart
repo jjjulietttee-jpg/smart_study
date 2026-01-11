@@ -6,6 +6,10 @@ import '../../../../features/home/presentation/screens/home_screen.dart';
 import '../../../../features/quiz/presentation/screens/quiz_screen.dart';
 import '../../../../features/results/presentation/screens/results_screen.dart';
 import '../../../../features/profile/presentation/screens/profile_screen.dart';
+import '../../../../features/welcome/presentation/screens/welcome_screen.dart';
+import '../../../../features/favorites/presentation/screens/favorites_screen.dart';
+import '../../../../features/levels/presentation/screens/level_selection_screen.dart';
+import '../../../../features/profile/domain/repositories/stats_repository.dart';
 import '../../../../core/bloc/bloc_providers.dart' as bloc_providers;
 import '../../data/constants/navigation_constants.dart';
 import '../../data/utils/page_transitions.dart';
@@ -14,9 +18,35 @@ import 'bottom_navigation.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
-    initialLocation: NavigationConstants.home,
+    initialLocation: NavigationConstants.welcome,
     observers: [TalkerRouteObserver(bloc_providers.getIt<Talker>())],
+    redirect: (context, state) async {
+      final location = state.uri.path;
+      
+      if (location == NavigationConstants.welcome) {
+        try {
+          final statsRepository = bloc_providers.getIt<StatsRepository>();
+          final stats = await statsRepository.getStats();
+          final hasUser = stats.name.isNotEmpty && stats.name != 'Student';
+          
+          if (hasUser) {
+            return NavigationConstants.home;
+          }
+        } catch (_) {
+          return null;
+        }
+      }
+      
+      return null;
+    },
     routes: [
+      GoRoute(
+        path: NavigationConstants.welcome,
+        pageBuilder: (context, state) => PageTransitions.fadeTransition(
+          child: const WelcomeScreen(),
+          state: state,
+        ),
+      ),
       ShellRoute(
         builder: (context, state, child) {
           return MainShell(child: child);
@@ -36,14 +66,39 @@ class AppRouter {
               state: state,
             ),
           ),
+          GoRoute(
+            path: NavigationConstants.favorites,
+            pageBuilder: (context, state) => PageTransitions.fadeTransition(
+              child: const FavoritesScreen(),
+              state: state,
+            ),
+          ),
         ],
       ),
       GoRoute(
-        path: '${NavigationConstants.quiz}/:subject',
+        path: '${NavigationConstants.levels}/:subject',
         pageBuilder: (context, state) {
           final subject = state.pathParameters['subject'] ?? 'math';
           return PageTransitions.slideTransition(
-            child: QuizScreen(subject: subject),
+            child: LevelSelectionScreen(subject: subject),
+            state: state,
+          );
+        },
+      ),
+      GoRoute(
+        path: '${NavigationConstants.quiz}/:subject/:level',
+        pageBuilder: (context, state) {
+          final subject = state.pathParameters['subject'] ?? 'math';
+          final level = int.tryParse(state.pathParameters['level'] ?? '1') ?? 1;
+          final difficulty = state.uri.queryParameters['difficulty'];
+          final isReview = state.uri.queryParameters['review'] == 'true';
+          return PageTransitions.slideTransition(
+            child: QuizScreen(
+              subject: subject,
+              level: level,
+              difficultyParam: difficulty,
+              isReview: isReview,
+            ),
             state: state,
           );
         },
@@ -54,11 +109,22 @@ class AppRouter {
           final score = state.uri.queryParameters['score'];
           final total = state.uri.queryParameters['total'];
           final subject = state.uri.queryParameters['subject'] ?? 'math';
+          final level = state.uri.queryParameters['level'];
+          final difficulty = state.uri.queryParameters['difficulty'];
+          final timeMs = state.uri.queryParameters['timeMs'];
+          final isReview = state.uri.queryParameters['review'] == 'true';
+          final elapsedTime = timeMs != null
+              ? Duration(milliseconds: int.tryParse(timeMs) ?? 0)
+              : null;
           return PageTransitions.fadeTransition(
             child: ResultsScreen(
               score: int.tryParse(score ?? '0') ?? 0,
               total: int.tryParse(total ?? '0') ?? 0,
               subject: subject,
+              level: level != null ? int.tryParse(level) : null,
+              difficulty: difficulty,
+              elapsedTime: elapsedTime,
+              isReview: isReview,
             ),
             state: state,
           );

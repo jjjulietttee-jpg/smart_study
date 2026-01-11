@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/usecases/get_questions.dart';
 import '../../../profile/domain/repositories/stats_repository.dart';
 import '../../../../core/services/lesson_progress_service.dart';
+import '../../../../core/services/level_progress_service.dart';
 import '../../../../core/services/logger_service.dart';
 import 'quiz_event.dart';
 import 'quiz_state.dart';
@@ -10,12 +11,15 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
   final GetQuestions getQuestions;
   final StatsRepository? statsRepository;
   final LessonProgressService _progressService;
+  final LevelProgressService _levelProgressService;
 
   QuizBloc({
     required this.getQuestions,
     this.statsRepository,
     required LessonProgressService progressService,
+    required LevelProgressService levelProgressService,
   })  : _progressService = progressService,
+        _levelProgressService = levelProgressService,
         super(const QuizState()) {
     on<StartQuiz>(_onStartQuiz);
     on<AnswerSelected>(_onAnswerSelected);
@@ -24,9 +28,10 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
   }
 
   Future<void> _saveProgress() async {
-    if (state.subject != null && state.questions.isNotEmpty) {
+    if (state.subject != null && state.level != null && state.questions.isNotEmpty) {
       await _progressService.saveLastLesson(
         subject: state.subject!,
+        level: state.level!,
         currentQuestionIndex: state.currentQuestionIndex,
         correctAnswers: state.correctAnswers,
         totalQuestions: state.totalQuestions,
@@ -41,8 +46,8 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
   ) async {
     emit(state.copyWith(isLoading: true, error: null, clearError: true));
 
-    // Increment study session when starting a lesson
-    if (statsRepository != null) {
+    // Increment study session when starting a lesson (только если не режим повторения)
+    if (!event.isReview && statsRepository != null) {
       try {
         await statsRepository!.incrementStudySession();
       } catch (e, stackTrace) {
@@ -55,7 +60,7 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
     }
 
     try {
-      final questions = await getQuestions(event.subject);
+      final questions = await getQuestions(event.subject, event.level, event.difficulty);
       
       // Проверяем есть ли сохраненный прогресс для этого предмета
       final savedProgress = await _progressService.getLastLesson();
@@ -65,6 +70,7 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
       
       if (savedProgress != null && 
           savedProgress.subject == event.subject &&
+          savedProgress.level == event.level &&
           !savedProgress.isCompleted &&
           savedProgress.totalQuestions == questions.length) {
         shouldResume = true;
@@ -74,25 +80,32 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
 
       final finalState = state.copyWith(
         subject: event.subject,
+        level: event.level,
+        difficulty: event.difficulty,
         questions: questions,
-        currentQuestionIndex: shouldResume ? resumeIndex : 0,
-        correctAnswers: shouldResume ? resumeCorrectAnswers : 0,
+        currentQuestionIndex: shouldResume && !event.isReview ? resumeIndex : 0,
+        correctAnswers: shouldResume && !event.isReview ? resumeCorrectAnswers : 0,
         isLoading: false,
         isAnswered: false,
         isQuizCompleted: false,
+        isReview: event.isReview,
+        startTime: DateTime.now(),
         clearSelectedAnswer: true,
       );
       
       emit(finalState);
       
-      // Сохраняем прогресс после emit, чтобы состояние было обновлено
-      await _progressService.saveLastLesson(
-        subject: event.subject,
-        currentQuestionIndex: shouldResume ? resumeIndex : 0,
-        correctAnswers: shouldResume ? resumeCorrectAnswers : 0,
-        totalQuestions: questions.length,
-        isCompleted: false,
-      );
+      // Сохраняем прогресс только если это не режим повторения
+      if (!event.isReview) {
+        await _progressService.saveLastLesson(
+          subject: event.subject,
+          level: event.level,
+          currentQuestionIndex: shouldResume ? resumeIndex : 0,
+          correctAnswers: shouldResume ? resumeCorrectAnswers : 0,
+          totalQuestions: questions.length,
+          isCompleted: false,
+        );
+      }
     } catch (e, stackTrace) {
       LoggerService.error('Failed to start quiz', e, stackTrace);
       emit(
@@ -126,11 +139,13 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
       ),
     );
     
-    // Сохраняем прогресс после ответа
-    try {
-      await _saveProgress();
-    } catch (e, stackTrace) {
-      LoggerService.error('Failed to save progress after answer', e, stackTrace);
+    // Сохраняем прогресс после ответа только если это не режим повторения
+    if (!state.isReview) {
+      try {
+        await _saveProgress();
+      } catch (e, stackTrace) {
+        LoggerService.error('Failed to save progress after answer', e, stackTrace);
+      }
     }
   }
 
@@ -145,7 +160,8 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
     final nextIndex = state.currentQuestionIndex + 1;
 
     if (nextIndex >= state.totalQuestions) {
-      if (statsRepository != null && state.subject != null) {
+      // Обновляем статистику только если это не режим повторения
+      if (!state.isReview && statsRepository != null && state.subject != null) {
         try {
           await statsRepository!.updateQuizResult(
             correctAnswers: state.correctAnswers,
@@ -155,6 +171,26 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
         } catch (e, stackTrace) {
           LoggerService.warning(
             'Failed to update quiz result',
+            e,
+            stackTrace,
+          );
+        }
+      }
+
+      // Отмечаем уровень как пройденный только если это не режим повторения
+      if (!state.isReview && 
+          state.subject != null && 
+          state.level != null && 
+          state.difficulty != null) {
+        try {
+          await _levelProgressService.completeLevel(
+            state.subject!,
+            state.level!,
+            state.difficulty!,
+          );
+        } catch (e, stackTrace) {
+          LoggerService.warning(
+            'Failed to complete level',
             e,
             stackTrace,
           );
@@ -187,16 +223,18 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
         ),
       );
       
-      // Сохраняем прогресс при переходе к следующему вопросу
-      try {
-        await _saveProgress();
-      } catch (e, stackTrace) {
-        LoggerService.error(
-          'Failed to save progress after next question',
-          e,
-          stackTrace,
-        );
-      }
+             // Сохраняем прогресс при переходе к следующему вопросу только если это не режим повторения
+             if (!state.isReview) {
+               try {
+                 await _saveProgress();
+               } catch (e, stackTrace) {
+                 LoggerService.error(
+                   'Failed to save progress after next question',
+                   e,
+                   stackTrace,
+                 );
+               }
+             }
     }
   }
 

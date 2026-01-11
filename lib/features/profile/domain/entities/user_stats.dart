@@ -7,6 +7,8 @@ class SubjectStats extends Equatable {
   final int questionsAnswered;
   final int correctAnswers;
   final int totalQuestions;
+  final int bestScore;
+  final int attempts;
 
   const SubjectStats({
     required this.subject,
@@ -14,6 +16,8 @@ class SubjectStats extends Equatable {
     this.questionsAnswered = 0,
     this.correctAnswers = 0,
     this.totalQuestions = 0,
+    this.bestScore = 0,
+    this.attempts = 0,
   });
 
   double get accuracy {
@@ -29,6 +33,8 @@ class SubjectStats extends Equatable {
     int? questionsAnswered,
     int? correctAnswers,
     int? totalQuestions,
+    int? bestScore,
+    int? attempts,
   }) {
     return SubjectStats(
       subject: subject ?? this.subject,
@@ -36,6 +42,8 @@ class SubjectStats extends Equatable {
       questionsAnswered: questionsAnswered ?? this.questionsAnswered,
       correctAnswers: correctAnswers ?? this.correctAnswers,
       totalQuestions: totalQuestions ?? this.totalQuestions,
+      bestScore: bestScore ?? this.bestScore,
+      attempts: attempts ?? this.attempts,
     );
   }
 
@@ -46,6 +54,8 @@ class SubjectStats extends Equatable {
     questionsAnswered,
     correctAnswers,
     totalQuestions,
+    bestScore,
+    attempts,
   ];
 }
 
@@ -55,6 +65,8 @@ class UserStats extends Equatable {
   final int totalQuestionsAnswered;
   final int totalCorrectAnswers;
   final int studySessions;
+  final int studyStreak;
+  final DateTime? lastStudyDate;
   final List<SubjectStats> subjectStats;
 
   const UserStats({
@@ -63,6 +75,8 @@ class UserStats extends Equatable {
     this.totalQuestionsAnswered = 0,
     this.totalCorrectAnswers = 0,
     this.studySessions = 0,
+    this.studyStreak = 0,
+    this.lastStudyDate,
     this.subjectStats = const [],
   });
 
@@ -79,6 +93,8 @@ class UserStats extends Equatable {
     int? totalQuestionsAnswered,
     int? totalCorrectAnswers,
     int? studySessions,
+    int? studyStreak,
+    DateTime? lastStudyDate,
     List<SubjectStats>? subjectStats,
   }) {
     return UserStats(
@@ -89,17 +105,34 @@ class UserStats extends Equatable {
           totalQuestionsAnswered ?? this.totalQuestionsAnswered,
       totalCorrectAnswers: totalCorrectAnswers ?? this.totalCorrectAnswers,
       studySessions: studySessions ?? this.studySessions,
+      studyStreak: studyStreak ?? this.studyStreak,
+      lastStudyDate: lastStudyDate ?? this.lastStudyDate,
       subjectStats: subjectStats ?? this.subjectStats,
     );
   }
 
+  SubjectType? get bestSubject {
+    if (subjectStats.isEmpty) return null;
+    SubjectType? best;
+    int maxScore = 0;
+    for (final stat in subjectStats) {
+      if (stat.bestScore > maxScore) {
+        maxScore = stat.bestScore;
+        best = stat.subject;
+      }
+    }
+    return best;
+  }
+
   @override
-  List<Object> get props => [
+  List<Object?> get props => [
         name,
         totalLessonsCompleted,
         totalQuestionsAnswered,
         totalCorrectAnswers,
         studySessions,
+        studyStreak,
+        lastStudyDate,
         subjectStats,
       ];
 }

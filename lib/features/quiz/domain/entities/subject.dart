@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-enum SubjectType { math, physics, chemistry }
+enum SubjectType { math, physics, chemistry, biology, geography }
 
 class Subject extends Equatable {
   final SubjectType type;

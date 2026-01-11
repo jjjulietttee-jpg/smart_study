@@ -5,6 +5,7 @@ import 'logger_service.dart';
 
 class LessonProgressService {
   static const String _keyLastSubject = 'last_lesson_subject';
+  static const String _keyLastLevel = 'last_lesson_level';
   static const String _keyCurrentQuestionIndex = 'last_lesson_question_index';
   static const String _keyCorrectAnswers = 'last_lesson_correct_answers';
   static const String _keyTotalQuestions = 'last_lesson_total_questions';
@@ -24,6 +25,7 @@ class LessonProgressService {
 
   Future<void> saveLastLesson({
     required SubjectType subject,
+    required int level,
     required int currentQuestionIndex,
     required int correctAnswers,
     required int totalQuestions,
@@ -32,6 +34,7 @@ class LessonProgressService {
     try {
       final prefs = await _preferences;
       await prefs.setString(_keyLastSubject, subject.name);
+      await prefs.setInt(_keyLastLevel, level);
       await prefs.setInt(_keyCurrentQuestionIndex, currentQuestionIndex);
       await prefs.setInt(_keyCorrectAnswers, correctAnswers);
       await prefs.setInt(_keyTotalQuestions, totalQuestions);
@@ -54,6 +57,7 @@ class LessonProgressService {
       final subject = SubjectType.values.byName(subjectName);
       return LastLessonProgress(
         subject: subject,
+        level: prefs.getInt(_keyLastLevel) ?? 1,
         currentQuestionIndex: prefs.getInt(_keyCurrentQuestionIndex) ?? 0,
         correctAnswers: prefs.getInt(_keyCorrectAnswers) ?? 0,
         totalQuestions: prefs.getInt(_keyTotalQuestions) ?? 0,
@@ -73,6 +77,7 @@ class LessonProgressService {
     try {
       final prefs = await _preferences;
       await prefs.remove(_keyLastSubject);
+      await prefs.remove(_keyLastLevel);
       await prefs.remove(_keyCurrentQuestionIndex);
       await prefs.remove(_keyCorrectAnswers);
       await prefs.remove(_keyTotalQuestions);

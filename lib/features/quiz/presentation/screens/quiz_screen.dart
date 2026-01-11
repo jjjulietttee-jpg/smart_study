@@ -6,6 +6,7 @@ import '../../../../core/theme/app_fonts.dart';
 import '../../../../core/navigation/data/constants/navigation_constants.dart';
 import '../../../../core/shared/widgets/primary_button.dart';
 import '../../domain/entities/subject.dart';
+import '../../domain/entities/difficulty.dart';
 import '../../data/utils/subject_utils.dart';
 import '../../data/constants/quiz_constants.dart';
 import '../bloc/quiz_bloc.dart';
@@ -18,25 +19,62 @@ import '../../../profile/presentation/cubit/profile_cubit.dart';
 
 class QuizScreen extends StatelessWidget {
   final String subject;
+  final int level;
+  final String? difficultyParam;
+  final bool isReview;
 
-  const QuizScreen({super.key, required this.subject});
+  const QuizScreen({
+    super.key,
+    required this.subject,
+    required this.level,
+    this.difficultyParam,
+    this.isReview = false,
+  });
+
+  DifficultyLevel _parseDifficulty(String? difficultyParam) {
+    if (difficultyParam == null) return DifficultyLevel.medium;
+    switch (difficultyParam.toLowerCase()) {
+      case 'easy':
+        return DifficultyLevel.easy;
+      case 'medium':
+        return DifficultyLevel.medium;
+      case 'hard':
+        return DifficultyLevel.hard;
+      default:
+        return DifficultyLevel.medium;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final subjectType = SubjectUtils.parseSubject(subject);
+    final difficulty = _parseDifficulty(difficultyParam);
     final quizBloc = context.read<QuizBloc>();
 
     return BlocProvider.value(
       value: quizBloc,
-      child: _QuizView(subjectType: subjectType),
+      child: _QuizView(
+        subjectType: subjectType,
+        level: level,
+        difficulty: difficulty,
+        isReview: isReview,
+      ),
     );
   }
 }
 
 class _QuizView extends StatefulWidget {
   final SubjectType subjectType;
+  final int level;
+  final DifficultyLevel difficulty;
+  final bool isReview;
 
-  const _QuizView({required this.subjectType});
+  const _QuizView({
+    required this.subjectType,
+    required this.level,
+    required this.difficulty,
+    this.isReview = false,
+  });
 
   @override
   State<_QuizView> createState() => _QuizViewState();
@@ -57,7 +95,12 @@ class _QuizViewState extends State<_QuizView> {
       }
       
       // Затем запускаем новый урок
-      quizBloc.add(StartQuiz(widget.subjectType));
+      quizBloc.add(StartQuiz(
+        widget.subjectType,
+        widget.level,
+        widget.difficulty,
+        isReview: widget.isReview,
+      ));
     });
   }
 
@@ -70,14 +113,20 @@ class _QuizViewState extends State<_QuizView> {
           if (state.isQuizCompleted) {
             final score = state.correctAnswers;
             final total = state.totalQuestions;
+            final difficulty = state.difficulty?.name;
+            final elapsedTime = state.elapsedTime;
             // Обновляем статистику сразу после завершения квиза
             try {
               context.read<ProfileCubit>().refreshStats();
             } catch (_) {
               // Ignore if ProfileCubit not available
             }
+            final timeMs = elapsedTime?.inMilliseconds ?? 0;
+            final difficultyParam = difficulty != null ? '&difficulty=$difficulty' : '';
+            final levelParam = state.level != null ? '&level=${state.level}' : '';
+            final reviewParam = state.isReview ? '&review=true' : '';
             context.push(
-              '${NavigationConstants.results}?score=$score&total=$total&subject=${state.subject?.name ?? "math"}',
+              '${NavigationConstants.results}?score=$score&total=$total&subject=${state.subject?.name ?? "math"}$levelParam$difficultyParam$reviewParam&timeMs=$timeMs',
             );
           } else if (state.error != null) {
             ScaffoldMessenger.of(
@@ -103,8 +152,24 @@ class _QuizViewState extends State<_QuizView> {
                   PrimaryButton(
                     text: 'Try Again',
                     onPressed: () {
-                      if (state.subject != null) {
-                        context.read<QuizBloc>().add(StartQuiz(state.subject!));
+                      if (state.subject != null && state.level != null && state.difficulty != null) {
+                        context.read<QuizBloc>().add(
+                          StartQuiz(
+                            state.subject!,
+                            state.level!,
+                            state.difficulty!,
+                            isReview: state.isReview,
+                          ),
+                        );
+                      } else if (state.subject != null && state.level != null) {
+                        context.read<QuizBloc>().add(
+                          StartQuiz(
+                            state.subject!,
+                            state.level!,
+                            DifficultyLevel.medium,
+                            isReview: state.isReview,
+                          ),
+                        );
                       }
                     },
                   ),
@@ -201,26 +266,28 @@ class _QuizViewState extends State<_QuizView> {
                       padding: const EdgeInsets.symmetric(
                         horizontal: QuizConstants.horizontalPadding,
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          QuestionCard(
-                            question: question,
-                            questionNumber: state.currentQuestionNumber,
-                            totalQuestions: state.totalQuestions,
-                          ),
-                          const SizedBox(
-                            height: QuizConstants.spacingAfterQuestionCard,
-                          ),
-                          Expanded(
-                            child: ListView.separated(
-                              itemCount: question.options.length,
-                              separatorBuilder: (context, index) => const SizedBox(
-                                height: QuizConstants.spacingBetweenAnswers,
-                              ),
-                              itemBuilder: (context, index) {
-                                return AnswerOption(
-                                  text: question.options[index],
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            QuestionCard(
+                              question: question,
+                              questionNumber: state.currentQuestionNumber,
+                              totalQuestions: state.totalQuestions,
+                            ),
+                            const SizedBox(
+                              height: QuizConstants.spacingAfterQuestionCard,
+                            ),
+                            ...question.options.asMap().entries.map((entry) {
+                              final index = entry.key;
+                              return Padding(
+                                padding: EdgeInsets.only(
+                                  bottom: index < question.options.length - 1
+                                      ? QuizConstants.spacingBetweenAnswers
+                                      : 0,
+                                ),
+                                child: AnswerOption(
+                                  text: entry.value,
                                   state: _getAnswerState(
                                     state,
                                     index,
@@ -233,29 +300,30 @@ class _QuizViewState extends State<_QuizView> {
                                             AnswerSelected(index),
                                           );
                                         },
-                                );
-                              },
-                            ),
-                          ),
-                          const SizedBox(
-                            height: QuizConstants.spacingBeforeButton,
-                          ),
-                          if (state.isAnswered)
-                            PrimaryButton(
-                              text:
-                                  state.currentQuestionIndex <
-                                      state.totalQuestions - 1
-                                  ? 'Next Question'
-                                  : 'View Results',
-                              backgroundColor: subjectColor,
-                              onPressed: () {
-                                context.read<QuizBloc>().add(
-                                  const NextQuestion(),
-                                );
-                              },
-                            ),
-                          const SizedBox(height: QuizConstants.bottomPadding),
-                        ],
+                                ),
+                              );
+                            }),
+                            if (state.isAnswered) ...[
+                              const SizedBox(
+                                height: QuizConstants.spacingBeforeButton,
+                              ),
+                              PrimaryButton(
+                                text:
+                                    state.currentQuestionIndex <
+                                        state.totalQuestions - 1
+                                    ? 'Next Question'
+                                    : 'View Results',
+                                backgroundColor: subjectColor,
+                                onPressed: () {
+                                  context.read<QuizBloc>().add(
+                                    const NextQuestion(),
+                                  );
+                                },
+                              ),
+                            ],
+                            const SizedBox(height: QuizConstants.bottomPadding),
+                          ],
+                        ),
                       ),
                     ),
                   ),

@@ -15,7 +15,13 @@ import '../../features/profile/data/datasources/stats_local_datasource.dart';
 import '../../features/profile/data/repositories/stats_repository_impl.dart';
 import '../../features/profile/domain/repositories/stats_repository.dart';
 import '../../features/profile/presentation/cubit/profile_cubit.dart';
+import '../../features/welcome/presentation/cubit/welcome_cubit.dart';
+import '../../features/favorites/data/datasources/favorites_local_datasource.dart';
+import '../../features/favorites/data/repositories/favorites_repository_impl.dart';
+import '../../features/favorites/domain/repositories/favorites_repository.dart';
+import '../../features/favorites/presentation/cubit/favorites_cubit.dart';
 import '../services/lesson_progress_service.dart';
+import '../services/level_progress_service.dart';
 
 final GetIt getIt = GetIt.instance;
 
@@ -26,10 +32,20 @@ class BlocProviders {
     _registerTalker();
     _registerNavigationCubit();
     _registerLessonProgressService();
+    _registerLevelProgressService();
     _registerQuizDependencies();
     _registerProfileDependencies();
     _registerQuizBloc();
     _registerProfileCubit();
+    _registerWelcomeCubit();
+    _registerFavoritesDependencies();
+    _registerFavoritesCubit();
+  }
+
+  static void _registerLevelProgressService() {
+    getIt.registerLazySingleton<LevelProgressService>(
+      () => LevelProgressService(),
+    );
   }
 
   static void _registerLessonProgressService() {
@@ -89,6 +105,7 @@ class BlocProviders {
         getQuestions: getIt<GetQuestions>(),
         statsRepository: getIt<StatsRepository>(),
         progressService: getIt<LessonProgressService>(),
+        levelProgressService: getIt<LevelProgressService>(),
       ),
     );
   }
@@ -97,6 +114,35 @@ class BlocProviders {
     getIt.registerLazySingleton<ProfileCubit>(
       () => ProfileCubit(
         statsRepository: getIt<StatsRepository>(),
+      ),
+    );
+  }
+
+  static void _registerWelcomeCubit() {
+    getIt.registerFactory<WelcomeCubit>(
+      () => WelcomeCubit(
+        statsRepository: getIt<StatsRepository>(),
+      ),
+    );
+  }
+
+  static void _registerFavoritesDependencies() {
+    getIt.registerLazySingleton<FavoritesLocalDataSource>(
+      () => FavoritesLocalDataSourceImpl(),
+    );
+
+    getIt.registerLazySingleton<FavoritesRepository>(
+      () => FavoritesRepositoryImpl(
+        localDataSource: getIt<FavoritesLocalDataSource>(),
+        questionRepository: getIt<QuestionRepository>(),
+      ),
+    );
+  }
+
+  static void _registerFavoritesCubit() {
+    getIt.registerLazySingleton<FavoritesCubit>(
+      () => FavoritesCubit(
+        favoritesRepository: getIt<FavoritesRepository>(),
       ),
     );
   }
@@ -130,6 +176,9 @@ class BlocProviders {
         ),
         BlocProvider<ProfileCubit>(
           create: (_) => getIt<ProfileCubit>(),
+        ),
+        BlocProvider<FavoritesCubit>(
+          create: (_) => getIt<FavoritesCubit>(),
         ),
       ],
       child: child,

@@ -12,7 +12,7 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   void _onSubjectTap(BuildContext context, Subject subject) {
-    context.push('${NavigationConstants.quiz}/${subject.type.name}');
+    context.push('${NavigationConstants.levels}/${subject.type.name}');
   }
 
   @override

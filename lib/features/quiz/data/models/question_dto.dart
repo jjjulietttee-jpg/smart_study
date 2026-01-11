@@ -1,5 +1,6 @@
 import '../../domain/entities/question.dart';
 import '../../domain/entities/subject.dart';
+import '../../domain/entities/difficulty.dart';
 
 class QuestionDto {
   final String id;
@@ -7,6 +8,8 @@ class QuestionDto {
   final List<String> options;
   final int correctAnswerIndex;
   final String subject;
+  final int level;
+  final String difficulty;
 
   const QuestionDto({
     required this.id,
@@ -14,6 +17,8 @@ class QuestionDto {
     required this.options,
     required this.correctAnswerIndex,
     required this.subject,
+    this.level = 1,
+    this.difficulty = 'medium',
   });
 
   Question toEntity() {
@@ -23,6 +28,8 @@ class QuestionDto {
       options: options,
       correctAnswerIndex: correctAnswerIndex,
       subject: _parseSubject(subject),
+      level: level,
+      difficulty: _parseDifficulty(difficulty),
     );
   }
 
@@ -34,8 +41,25 @@ class QuestionDto {
         return SubjectType.physics;
       case 'chemistry':
         return SubjectType.chemistry;
+      case 'biology':
+        return SubjectType.biology;
+      case 'geography':
+        return SubjectType.geography;
       default:
         return SubjectType.math;
+    }
+  }
+
+  DifficultyLevel _parseDifficulty(String difficulty) {
+    switch (difficulty.toLowerCase()) {
+      case 'easy':
+        return DifficultyLevel.easy;
+      case 'medium':
+        return DifficultyLevel.medium;
+      case 'hard':
+        return DifficultyLevel.hard;
+      default:
+        return DifficultyLevel.medium;
     }
   }
 
@@ -46,6 +70,8 @@ class QuestionDto {
       'options': options,
       'correctAnswerIndex': correctAnswerIndex,
       'subject': subject,
+      'level': level,
+      'difficulty': difficulty,
     };
   }
 
@@ -56,6 +82,8 @@ class QuestionDto {
       options: (json['options'] as List).cast<String>(),
       correctAnswerIndex: json['correctAnswerIndex'] as int,
       subject: json['subject'] as String,
+      level: json['level'] as int? ?? 1,
+      difficulty: json['difficulty'] as String? ?? 'medium',
     );
   }
 }

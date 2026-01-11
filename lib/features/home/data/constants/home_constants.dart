@@ -7,6 +7,8 @@ class HomeConstants {
     Subject(type: SubjectType.math, name: 'Math'),
     Subject(type: SubjectType.physics, name: 'Physics'),
     Subject(type: SubjectType.chemistry, name: 'Chemistry'),
+    Subject(type: SubjectType.biology, name: 'Biology'),
+    Subject(type: SubjectType.geography, name: 'Geography'),
   ];
 
   static const double horizontalPadding = 20.0;

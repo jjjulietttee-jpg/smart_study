@@ -25,6 +25,20 @@ class AppColors {
   static const Color chemistryGradientStart = Color(0xFF10B981);
   static const Color chemistryGradientEnd = Color(0xFF059669);
 
+  static const Color biologyPrimary = Color(0xFFDC2626); // Red for Biology
+  static const Color biologyPrimaryLight = Color(0xFFEF4444);
+  static const Color biologyPrimaryDark = Color(0xFFB91C1C);
+  static const Color biologyAccent = Color(0xFFFEE2E2); // Light red accent
+  static const Color biologyGradientStart = Color(0xFFEF4444);
+  static const Color biologyGradientEnd = Color(0xFFDC2626);
+
+  static const Color geographyPrimary = Color(0xFFD97706); // Orange for Geography
+  static const Color geographyPrimaryLight = Color(0xFFF59E0B);
+  static const Color geographyPrimaryDark = Color(0xFFB45309);
+  static const Color geographyAccent = Color(0xFFFEF3C7); // Light orange accent
+  static const Color geographyGradientStart = Color(0xFFF59E0B);
+  static const Color geographyGradientEnd = Color(0xFFD97706);
+
   // Background Colors (Tinted, not pure white)
   static const Color scaffoldBg = Color(0xFFF8FAFC);
   static const Color scaffoldBgGradientStart = Color(0xFFF1F5F9);

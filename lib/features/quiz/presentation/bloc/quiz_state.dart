@@ -1,9 +1,12 @@
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/question.dart';
 import '../../domain/entities/subject.dart';
+import '../../domain/entities/difficulty.dart';
 
 class QuizState extends Equatable {
   final SubjectType? subject;
+  final int? level;
+  final DifficultyLevel? difficulty;
   final List<Question> questions;
   final int currentQuestionIndex;
   final int correctAnswers;
@@ -11,10 +14,14 @@ class QuizState extends Equatable {
   final bool isAnswered;
   final bool isLoading;
   final bool isQuizCompleted;
+  final bool isReview;
   final String? error;
+  final DateTime? startTime;
 
   const QuizState({
     this.subject,
+    this.level,
+    this.difficulty,
     this.questions = const [],
     this.currentQuestionIndex = 0,
     this.correctAnswers = 0,
@@ -22,7 +29,9 @@ class QuizState extends Equatable {
     this.isAnswered = false,
     this.isLoading = false,
     this.isQuizCompleted = false,
+    this.isReview = false,
     this.error,
+    this.startTime,
   });
 
   Question? get currentQuestion {
@@ -35,8 +44,15 @@ class QuizState extends Equatable {
   int get totalQuestions => questions.length;
   int get currentQuestionNumber => currentQuestionIndex + 1;
 
+  Duration? get elapsedTime {
+    if (startTime == null) return null;
+    return DateTime.now().difference(startTime!);
+  }
+
   QuizState copyWith({
     SubjectType? subject,
+    int? level,
+    DifficultyLevel? difficulty,
     List<Question>? questions,
     int? currentQuestionIndex,
     int? correctAnswers,
@@ -44,12 +60,16 @@ class QuizState extends Equatable {
     bool? isAnswered,
     bool? isLoading,
     bool? isQuizCompleted,
+    bool? isReview,
     String? error,
+    DateTime? startTime,
     bool clearSelectedAnswer = false,
     bool clearError = false,
   }) {
     return QuizState(
       subject: subject ?? this.subject,
+      level: level ?? this.level,
+      difficulty: difficulty ?? this.difficulty,
       questions: questions ?? this.questions,
       currentQuestionIndex: currentQuestionIndex ?? this.currentQuestionIndex,
       correctAnswers: correctAnswers ?? this.correctAnswers,
@@ -59,13 +79,17 @@ class QuizState extends Equatable {
       isAnswered: isAnswered ?? this.isAnswered,
       isLoading: isLoading ?? this.isLoading,
       isQuizCompleted: isQuizCompleted ?? this.isQuizCompleted,
+      isReview: isReview ?? this.isReview,
       error: clearError ? null : (error ?? this.error),
+      startTime: startTime ?? this.startTime,
     );
   }
 
   @override
   List<Object?> get props => [
     subject,
+    level,
+    difficulty,
     questions,
     currentQuestionIndex,
     correctAnswers,
@@ -73,6 +97,8 @@ class QuizState extends Equatable {
     isAnswered,
     isLoading,
     isQuizCompleted,
+    isReview,
     error,
+    startTime,
   ];
 }

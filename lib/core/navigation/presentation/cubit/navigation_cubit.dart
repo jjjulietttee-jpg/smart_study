@@ -148,23 +148,22 @@ class NavigationCubit extends Cubit<NavigationState> {
       final lastLesson = await _progressService.getLastLesson();
 
       if (lastLesson != null) {
-        // Если урок не завершен и есть предмет, продолжаем урок
+        // Если урок не завершен и есть предмет и уровень, продолжаем урок
         if (!lastLesson.isCompleted) {
-          context.go('${NavigationConstants.quiz}/${lastLesson.subject.name}');
+          context.go('${NavigationConstants.quiz}/${lastLesson.subject.name}/${lastLesson.level}');
           return;
         } else {
-          // Если урок завершен, переходим к следующему уроку
+          // Если урок завершен, переходим к уровням следующего предмета
           final nextSubject = _getNextSubject(lastLesson.subject);
           await _progressService.clearLastLesson();
-          context.go('${NavigationConstants.quiz}/${nextSubject.name}');
+          context.go('${NavigationConstants.levels}/${nextSubject.name}');
           return;
         }
       }
 
-      // Если нет сохраненного урока, проверяем статистику
-      // и находим следующий непройденный урок
+      // Если нет сохраненного урока, переходим к уровням первого предмета
       final nextSubject = await _getNextUncompletedSubject();
-      context.go('${NavigationConstants.quiz}/${nextSubject.name}');
+      context.go('${NavigationConstants.levels}/${nextSubject.name}');
     } else {
       context.go(route);
     }

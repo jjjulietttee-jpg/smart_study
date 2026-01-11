@@ -10,21 +10,30 @@ class AchievementCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: achievement.unlocked ? 4 : 1,
-      shadowColor: achievement.unlocked
-          ? AppColors.mathPrimary.withOpacity(0.3)
-          : null,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          color: achievement.unlocked
-              ? AppColors.cardBg
-              : AppColors.greyLight.withOpacity(0.5),
-        ),
-        child: Row(
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        color: achievement.unlocked
+            ? AppColors.cardBg
+            : AppColors.greyLight.withOpacity(0.5),
+        boxShadow: achievement.unlocked
+            ? [
+                BoxShadow(
+                  color: AppColors.mathPrimary.withOpacity(0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 2,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+      ),
+      child: Row(
           children: [
             Container(
               width: 56,
@@ -69,7 +78,6 @@ class AchievementCard extends StatelessWidget {
               Icon(Icons.check_circle, color: AppColors.successGreen, size: 24),
           ],
         ),
-      ),
     );
   }
 }

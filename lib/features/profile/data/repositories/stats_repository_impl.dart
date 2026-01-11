@@ -1,13 +1,18 @@
 import '../../domain/entities/user_stats.dart';
 import '../../domain/repositories/stats_repository.dart';
 import '../../../../core/services/logger_service.dart';
+import '../../../../core/services/study_streak_service.dart';
 import '../datasources/stats_local_datasource.dart';
 import '../models/user_stats_dto.dart';
 
 class StatsRepositoryImpl implements StatsRepository {
   final StatsLocalDataSource localDataSource;
+  final StudyStreakService streakService;
 
-  StatsRepositoryImpl({required this.localDataSource});
+  StatsRepositoryImpl({
+    required this.localDataSource,
+    StudyStreakService? streakService,
+  }) : streakService = streakService ?? StudyStreakService();
 
   @override
   Future<UserStats> getStats() async {
@@ -38,8 +43,13 @@ class StatsRepositoryImpl implements StatsRepository {
   Future<void> incrementStudySession() async {
     try {
       final currentStats = await getStats();
+      final newStreak = await streakService.updateStreak();
+      final lastStudyDate = DateTime.now();
+      
       final updatedStats = currentStats.copyWith(
         studySessions: currentStats.studySessions + 1,
+        studyStreak: newStreak,
+        lastStudyDate: lastStudyDate,
       );
       await saveStats(updatedStats);
     } catch (e, stackTrace) {
@@ -56,18 +66,23 @@ class StatsRepositoryImpl implements StatsRepository {
   }) async {
     try {
       final currentStats = await getStats();
+      final scorePercentage = ((correctAnswers / totalQuestions) * 100).round();
     
     final updatedSubjectStats = currentStats.subjectStats.map((subjectStat) {
       if (subjectStat.subject == subject) {
+        final newBestScore = scorePercentage > subjectStat.bestScore
+            ? scorePercentage
+            : subjectStat.bestScore;
+        
         return subjectStat.copyWith(
           lessonsCompleted: subjectStat.lessonsCompleted + 1,
           questionsAnswered: subjectStat.questionsAnswered + totalQuestions,
           correctAnswers: subjectStat.correctAnswers + correctAnswers,
-          // totalQuestions - это фиксированное количество вопросов в уроке, не накапливается
-          // Устанавливаем его только если он еще не установлен
           totalQuestions: subjectStat.totalQuestions == 0 
               ? totalQuestions 
               : subjectStat.totalQuestions,
+          bestScore: newBestScore,
+          attempts: subjectStat.attempts + 1,
         );
       }
       return subjectStat;
@@ -85,6 +100,8 @@ class StatsRepositoryImpl implements StatsRepository {
           questionsAnswered: totalQuestions,
           correctAnswers: correctAnswers,
           totalQuestions: totalQuestions,
+          bestScore: scorePercentage,
+          attempts: 1,
         ),
       );
     }

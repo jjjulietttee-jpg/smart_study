@@ -37,6 +37,8 @@ class ResultsFeedbackMessage extends StatelessWidget {
               ? AppColors.successGreen
               : AppColors.textPrimary,
         ),
+        textAlign: TextAlign.center,
+        overflow: TextOverflow.visible,
       ),
     );
   }

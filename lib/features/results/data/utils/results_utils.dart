@@ -13,6 +13,10 @@ class ResultsUtils {
         return AppColors.physicsPrimary;
       case 'chemistry':
         return AppColors.chemistryPrimary;
+      case 'biology':
+        return AppColors.biologyPrimary;
+      case 'geography':
+        return AppColors.geographyPrimary;
       default:
         return AppColors.mathPrimary;
     }
@@ -37,6 +41,23 @@ class ResultsUtils {
 
   static bool isSuccess(int percentage) {
     return percentage >= ResultsConstants.greatThreshold;
+  }
+
+  static String getSubjectDisplayName(String subject) {
+    switch (subject.toLowerCase()) {
+      case 'math':
+        return 'Math';
+      case 'physics':
+        return 'Physics';
+      case 'chemistry':
+        return 'Chemistry';
+      case 'biology':
+        return 'Biology';
+      case 'geography':
+        return 'Geography';
+      default:
+        return 'Math';
+    }
   }
 }
 

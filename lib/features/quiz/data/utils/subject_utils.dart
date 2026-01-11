@@ -13,6 +13,10 @@ class SubjectUtils {
         return SubjectType.physics;
       case 'chemistry':
         return SubjectType.chemistry;
+      case 'biology':
+        return SubjectType.biology;
+      case 'geography':
+        return SubjectType.geography;
       default:
         return SubjectType.math;
     }
@@ -26,6 +30,10 @@ class SubjectUtils {
         return AppColors.physicsPrimary;
       case SubjectType.chemistry:
         return AppColors.chemistryPrimary;
+      case SubjectType.biology:
+        return AppColors.biologyPrimary;
+      case SubjectType.geography:
+        return AppColors.geographyPrimary;
     }
   }
 
@@ -37,6 +45,10 @@ class SubjectUtils {
         return 'Physics';
       case SubjectType.chemistry:
         return 'Chemistry';
+      case SubjectType.biology:
+        return 'Biology';
+      case SubjectType.geography:
+        return 'Geography';
     }
   }
 }

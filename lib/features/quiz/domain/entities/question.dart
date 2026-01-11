@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'subject.dart';
+import 'difficulty.dart';
 
 class Question extends Equatable {
   final String id;
@@ -7,6 +8,8 @@ class Question extends Equatable {
   final List<String> options;
   final int correctAnswerIndex;
   final SubjectType subject;
+  final int level;
+  final DifficultyLevel difficulty;
 
   const Question({
     required this.id,
@@ -14,10 +17,20 @@ class Question extends Equatable {
     required this.options,
     required this.correctAnswerIndex,
     required this.subject,
+    this.level = 1,
+    this.difficulty = DifficultyLevel.medium,
   });
 
   @override
-  List<Object> get props => [id, text, options, correctAnswerIndex, subject];
+  List<Object> get props => [
+        id,
+        text,
+        options,
+        correctAnswerIndex,
+        subject,
+        level,
+        difficulty,
+      ];
 
   bool isCorrectAnswer(int answerIndex) {
     return answerIndex == correctAnswerIndex;

@@ -8,6 +8,8 @@ class UserStatsDto {
   final int totalQuestionsAnswered;
   final int totalCorrectAnswers;
   final int studySessions;
+  final int studyStreak;
+  final String? lastStudyDate;
   final Map<String, Map<String, int>> subjectStats;
 
   const UserStatsDto({
@@ -16,6 +18,8 @@ class UserStatsDto {
     this.totalQuestionsAnswered = 0,
     this.totalCorrectAnswers = 0,
     this.studySessions = 0,
+    this.studyStreak = 0,
+    this.lastStudyDate,
     this.subjectStats = const {},
   });
 
@@ -30,6 +34,8 @@ class UserStatsDto {
         questionsAnswered: stats['questionsAnswered'] ?? 0,
         correctAnswers: stats['correctAnswers'] ?? 0,
         totalQuestions: stats['totalQuestions'] ?? 0,
+        bestScore: stats['bestScore'] ?? 0,
+        attempts: stats['attempts'] ?? 0,
       );
     }).toList();
 
@@ -39,6 +45,8 @@ class UserStatsDto {
       totalQuestionsAnswered: totalQuestionsAnswered,
       totalCorrectAnswers: totalCorrectAnswers,
       studySessions: studySessions,
+      studyStreak: studyStreak,
+      lastStudyDate: lastStudyDate != null ? DateTime.parse(lastStudyDate!) : null,
       subjectStats: statsList,
     );
   }
@@ -52,6 +60,8 @@ class UserStatsDto {
         'questionsAnswered': subjectStat.questionsAnswered,
         'correctAnswers': subjectStat.correctAnswers,
         'totalQuestions': subjectStat.totalQuestions,
+        'bestScore': subjectStat.bestScore,
+        'attempts': subjectStat.attempts,
       };
     }
 
@@ -61,6 +71,8 @@ class UserStatsDto {
       totalQuestionsAnswered: stats.totalQuestionsAnswered,
       totalCorrectAnswers: stats.totalCorrectAnswers,
       studySessions: stats.studySessions,
+      studyStreak: stats.studyStreak,
+      lastStudyDate: stats.lastStudyDate?.toIso8601String(),
       subjectStats: subjectStatsMap,
     );
   }
@@ -72,6 +84,8 @@ class UserStatsDto {
       'totalQuestionsAnswered': totalQuestionsAnswered,
       'totalCorrectAnswers': totalCorrectAnswers,
       'studySessions': studySessions,
+      'studyStreak': studyStreak,
+      'lastStudyDate': lastStudyDate,
       'subjectStats': subjectStats,
     };
   }
@@ -83,6 +97,8 @@ class UserStatsDto {
       totalQuestionsAnswered: json['totalQuestionsAnswered'] as int? ?? 0,
       totalCorrectAnswers: json['totalCorrectAnswers'] as int? ?? 0,
       studySessions: json['studySessions'] as int? ?? 0,
+      studyStreak: json['studyStreak'] as int? ?? 0,
+      lastStudyDate: json['lastStudyDate'] as String?,
       subjectStats: (json['subjectStats'] as Map<String, dynamic>?)
               ?.map((key, value) => MapEntry(
                     key,
